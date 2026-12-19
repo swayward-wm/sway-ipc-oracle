@@ -17,6 +17,12 @@ The image builds the pinned i3, sway, wlroots and swayward commits and installs
 the Perl, X11, Wayland and client dependencies. It uses no files from your
 home directory. `--memory-swap` equal to `--memory` means no swap.
 
+For local `sway-ipc` sweeps of a pre-built compositor on a Nix host without
+Podman, `flake.nix` exposes `nix develop` and `nix run .#oracle-sweep` with
+the same Wayland fixture toolchain and a `FONTCONFIG_FILE` pinned to
+`Noto Sans Mono` (matching `Containerfile` so host font metrics do not drift
+from the reference capture).
+
 ## Units and when one is done
 
 Reproduction has ten independent units:

@@ -102,6 +102,16 @@ They need a C compiler, `pkg-config`, `wayland-scanner`, and the
 Without the packages, only those scenarios are reported as not applicable.
 The pinned oracle container has them and treats a missing fixture as an error.
 
+On Nix hosts, `flake.nix` provides both the fixture toolchain and a
+`FONTCONFIG_FILE` pinned exclusively to `Noto Sans Mono` (matching
+`Containerfile` so Pango titlebar metrics match the reference sway 1.12
+capture):
+
+```sh
+nix develop                                                                # shell for contrib/sway-ipc-run
+nix run .#oracle-sweep -- [--reuse] <oracle> <out-dir> <swayward-checkout> # full swayward sweep
+```
+
 ## Fuzz corpora
 
 Two seeded, deterministic corpora probe input that scenarios never send.
