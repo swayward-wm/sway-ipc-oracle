@@ -1,0 +1,10 @@
+# Human-reviewed triage of swayward-7969db65 events mismatches, keyed by
+# scenario.request, against the committed result (swayward 26.12.0, 7969db65).
+# contrib/validate prints the untriaged count.
+
+[[classification]]
+rows = ["scratchpad_shown.events"]
+triage = "swayward bug"
+finding = "scratchpad-shown-event-count"
+reason = "In swayward 26.12.0 (7969db65), `scratchpad_shown` emits 2 events instead of sway's 3 (`$events: length 2 != 3`), reproducing deterministically across consecutive container runs."
+source = "sway-ipc/results/swayward-7969db65-events.toml"

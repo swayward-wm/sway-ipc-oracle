@@ -5,16 +5,16 @@
 
 [run]
 compositor = "swayward"
-version = "swayward beta3 (swayward-v26.10.0-beta.2-11-gfc39ac88)"
-commit = "fc39ac88"
-inputs = "117262556b09cef05b83fb16d7360a57efdbd807ec08f2cd0cefd4b660519af8"
-date = "2026-11-21"
+version = "swayward 26.12.0 (swayward-v26.12.0)"
+commit = "7969db65834cdbe75c41a591269e448e4aa4a8c0"
+inputs = "eb714f8c4ff9fc3a762186a4b98bb172ae2cfb1530dc66c4ccc0b2ce9fe4255f"
+date = "2026-12-29"
 normalization = "sway-ipc/normalize.toml"
 normalization_rules = ["runtime-identifiers", "focus-by-child-position", "rectangle-semantics", "backend-output-reference", "backend-output-properties", "backend-output-capabilities", "version-runtime-identity", "backend-output-name", "floating-rect-run-variance", "tree-rect-tolerance", "floating-percent-run-variance", "floating-descendant-percent-run-variance", "hidden-scratchpad-descendant-rect", "hidden-scratchpad-descendant-percent", "tree-percent-tolerance", "focus-child-position-comparison", "backend-mode-array-length"]
 scenario_isolation = "fresh compositor per derived i3 state"
-difference_fields = 44
-match = 4151
-mismatch = 9
+difference_fields = 28
+match = 4157
+mismatch = 3
 unstable = 0
 not_applicable = 0
 
@@ -22404,22 +22404,19 @@ adapted = ["source-fake-output-layout"]
 [[result]]
 scenario = "i3-derived/8b2eea30ee35df2d"
 request = "tree"
-verdict = "mismatch"
-differences = ["$tree.nodes[1].current_workspace: '3' != '1'", "$tree.nodes[1].nodes[0].nodes[0].focused: False != True", "$tree.nodes[1].nodes[0].nodes[0].visible: False != True", "$tree.nodes[1].nodes[1].nodes[0].focused: True != False", "$tree.nodes[1].nodes[1].nodes[0].visible: True != False"]
+verdict = "match"
 adapted = ["source-fake-output-layout"]
 
 [[result]]
 scenario = "i3-derived/8b2eea30ee35df2d"
 request = "workspaces"
-verdict = "mismatch"
-differences = ["$workspaces[0].focused: False != True", "$workspaces[0].visible: False != True", "$workspaces[1].focused: True != False", "$workspaces[1].visible: True != False"]
+verdict = "match"
 adapted = ["source-fake-output-layout"]
 
 [[result]]
 scenario = "i3-derived/8b2eea30ee35df2d"
 request = "outputs"
-verdict = "mismatch"
-differences = ["$outputs[0].current_workspace: '3' != '1'"]
+verdict = "match"
 adapted = ["source-fake-output-layout"]
 
 [[result]]
@@ -22527,22 +22524,19 @@ adapted = ["source-fake-output-layout"]
 [[result]]
 scenario = "i3-derived/461f78eb0f70c989"
 request = "tree"
-verdict = "mismatch"
-differences = ["$tree.nodes[2].current_workspace: '3' != '1'", "$tree.nodes[2].nodes[0].nodes[0].focused: False != True", "$tree.nodes[2].nodes[0].nodes[0].visible: False != True", "$tree.nodes[2].nodes[1].nodes[0].focused: True != False", "$tree.nodes[2].nodes[1].nodes[0].visible: True != False"]
+verdict = "match"
 adapted = ["source-fake-output-layout"]
 
 [[result]]
 scenario = "i3-derived/461f78eb0f70c989"
 request = "workspaces"
-verdict = "mismatch"
-differences = ["$workspaces[1].focused: False != True", "$workspaces[1].visible: False != True", "$workspaces[2].focused: True != False", "$workspaces[2].visible: True != False"]
+verdict = "match"
 adapted = ["source-fake-output-layout"]
 
 [[result]]
 scenario = "i3-derived/461f78eb0f70c989"
 request = "outputs"
-verdict = "mismatch"
-differences = ["$outputs[1].current_workspace: '3' != '1'"]
+verdict = "match"
 adapted = ["source-fake-output-layout"]
 
 [[result]]

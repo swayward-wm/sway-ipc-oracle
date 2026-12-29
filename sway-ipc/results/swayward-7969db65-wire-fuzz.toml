@@ -4,10 +4,10 @@
 
 [run]
 compositor = "swayward"
-version = "swayward beta3 (swayward-v26.10.0-beta.2-11-gfc39ac88)"
-commit = "fc39ac8805196aeab74ff2955bee3e5de7f95fea"
+version = "swayward 26.12.0 (swayward-v26.12.0)"
+commit = "7969db65834cdbe75c41a591269e448e4aa4a8c0"
 inputs = "a11070ac08538669940b0ba5b9b92588ea079e7490ee96182109ade64be32899"
-date = "2026-11-22"
+date = "2026-12-29"
 corpus = "wire-fuzz"
 seed = 0
 budget = "ci"

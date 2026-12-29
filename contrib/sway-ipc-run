@@ -866,6 +866,17 @@ class Adapter:
         if details is None:
             return version_reply
         version, commit = details(version_reply)
+        if commit == "unknown":
+            tag = next((part.strip("()") for part in version.split()
+                        if part.startswith("(") and part.endswith(")")), None)
+            checkout = source_checkout(Path(self.args.binary)) if tag else None
+            if tag and checkout is not None:
+                resolved = subprocess.run(
+                    ["git", "-C", str(checkout), "rev-parse", "--verify", f"{tag}^{{commit}}"],
+                    capture_output=True, text=True,
+                )
+                if resolved.returncode == 0:
+                    commit = resolved.stdout.strip()
         if commit == "unknown" or not PINS[name].startswith(commit):
             raise RuntimeError(
                 f"started {name} reports {version!r}, expected pinned commit "

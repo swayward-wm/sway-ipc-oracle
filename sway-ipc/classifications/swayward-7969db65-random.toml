@@ -12,10 +12,10 @@ reason = "F1b (first divergence): Floating group child rect: sway floats a view 
 source = "sway/sway/tree/container.c:793-830, 847-906; beta1-plan sections/gap.md F1b"
 
 [[classification]]
-seeds = [249]
+seeds = [363]
 triage = "swayward bug"
 finding = "floating-split-after-scratchpad-show-height"
-reason = "First divergence: rect.height of the view inside a floating split made right after scratchpad show (splith or splitv). Sway matches its own captures of these seeds. Cause not traced. Seed 363, the other seed of this family at beta1, is unstable in this measurement and is not classified."
+reason = "First divergence: rect.height of the view inside a floating split made right after scratchpad show (splith or splitv). Sway matches its own captures of these seeds. Cause not traced. Seed 249 of this family now matches at 26.12.0 (7969db65), while seed 363 moved from unstable to mismatch."
 source = "sway/sway/tree/container.c:793-830,847-906; sway/sway/commands/split.c"
 
 [[classification]]

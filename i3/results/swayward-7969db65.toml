@@ -4,11 +4,11 @@
 
 [run]
 compositor = "swayward"
-version = "swayward beta3 (swayward-v26.10.0-beta.2-11-gfc39ac88)\nniri base: 9e72e491 (93 commits after v26.04)"
-commit = "fc39ac8805196aeab74ff2955bee3e5de7f95fea"
+version = "swayward 26.12.0 (swayward-v26.12.0)\nniri base: 916ab0ab (v26.12)"
+commit = "7969db65834cdbe75c41a591269e448e4aa4a8c0"
 i3_suite_commit = "9be3249ac5b377ed3270e36bca83df53d8023337"
-inputs = "1663be5cee4bf57b5823f448a76b3ad8eb32fec6bc15f7bd8b61bdd3d9747f02"
-date = "2026-11-21"
+inputs = "f1f6a31651b1d06aa44b34a25fc278ce7290e562076c74228f72379f42ef00ae"
+date = "2026-12-29"
 environment = "headless compositor with private IPC/X11 sockets and real X11 clients"
 
 [files."001-tile.t"]
@@ -766,13 +766,13 @@ unreached_assertions = [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 
 adapted = ["remove-adapter-ipc-socket", "workspace-layout-stacked->stacking", "layout-stacked->stacking"]
 assertions = 87
 tap_plan = 87
-pass = 63
+pass = 57
 skip = 0
-fail = 24
+fail = 30
 unreached = 0
-pass_assertions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 31, 32, 33, 36, 37, 41, 42, 46, 47, 48, 52, 53, 57, 61, 62, 66, 67, 68, 69, 70, 71, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87]
+pass_assertions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14, 18, 20, 21, 23, 24, 25, 26, 27, 28, 31, 32, 33, 36, 37, 41, 42, 46, 47, 48, 52, 53, 57, 61, 62, 66, 67, 68, 69, 70, 71, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87]
 skip_assertions = []
-fail_assertions = [16, 29, 30, 34, 35, 38, 39, 40, 43, 44, 45, 49, 50, 51, 54, 55, 56, 58, 59, 60, 63, 64, 65, 72]
+fail_assertions = [10, 12, 15, 16, 17, 19, 22, 29, 30, 34, 35, 38, 39, 40, 43, 44, 45, 49, 50, 51, 54, 55, 56, 58, 59, 60, 63, 64, 65, 72]
 unreached_assertions = []
 
 [files."168-regress-fullscreen-restart.t"]

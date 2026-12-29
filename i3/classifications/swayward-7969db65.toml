@@ -5923,10 +5923,52 @@ citation = "i3/src/x.c:328-338; i3/src/commands.c:1205-1225; xwayland-satellite/
 
 [[classification]]
 file = "167-workspace_layout.t"
+assertion = 10
+outcome = "fail"
+reason = "swayward_tree_finding"
+reason_verified = false
+
+[[classification]]
+file = "167-workspace_layout.t"
+assertion = 12
+outcome = "fail"
+reason = "swayward_tree_finding"
+reason_verified = false
+
+[[classification]]
+file = "167-workspace_layout.t"
+assertion = 15
+outcome = "fail"
+reason = "swayward_tree_finding"
+reason_verified = false
+
+[[classification]]
+file = "167-workspace_layout.t"
 assertion = 16
 outcome = "fail"
 reason = "swayward_tree_finding"
 reason_verified = true
+
+[[classification]]
+file = "167-workspace_layout.t"
+assertion = 17
+outcome = "fail"
+reason = "swayward_tree_finding"
+reason_verified = false
+
+[[classification]]
+file = "167-workspace_layout.t"
+assertion = 19
+outcome = "fail"
+reason = "swayward_tree_finding"
+reason_verified = false
+
+[[classification]]
+file = "167-workspace_layout.t"
+assertion = 22
+outcome = "fail"
+reason = "swayward_tree_finding"
+reason_verified = false
 
 [[classification]]
 file = "167-workspace_layout.t"

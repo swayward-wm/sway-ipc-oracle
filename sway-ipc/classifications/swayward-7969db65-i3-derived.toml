@@ -1,0 +1,10 @@
+# Human-reviewed triage of swayward-7969db65 i3-derived mismatches, keyed by
+# scenario.request, against the committed result (swayward 26.12.0, 7969db65).
+# contrib/validate prints the untriaged count.
+
+[[classification]]
+rows = ["i3-derived/863aeeded2cace42.tree", "i3-derived/863aeeded2cace42.workspaces", "i3-derived/863aeeded2cace42.outputs"]
+triage = "harness issue"
+finding = "i3-derived-duplicate-workspace-config"
+reason = "The 297-assign-workspace-to-output.t setup assigns workspaces 1 and bar twice. Sway merges repeated assignments into one workspace config (workspace_config_find_or_create, then appends the outputs). SwaywardAdapter.rendered_config emits one KDL workspace block per line, so the config holds duplicate workspace \"1\" and \"bar\" blocks, which swayward's config decoder rejects; swayward then starts on its default config. The rows show it: every output reports the default 1280x720 mode instead of the configured 1024x768, and the workspace placement ignores every assignment. `swayward validate` on the rendered config reports both duplicates (checked with a local swayward build; the decoder check is unchanged at 1fd3c25b)."
+source = "sway/sway/commands/workspace.c:13-29,152-161; contrib/sway-ipc-run SwaywardAdapter.rendered_config; swayward swayward-config/src/workspace.rs:76-86 (duplicate named workspace); swayward src/main.rs:203-207 (falls back to Config::load_default)"

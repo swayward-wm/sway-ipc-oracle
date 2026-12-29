@@ -5,16 +5,16 @@
 
 [run]
 compositor = "swayward"
-version = "swayward beta3 (swayward-v26.10.0-beta.2-11-gfc39ac88)"
-commit = "fc39ac8805196aeab74ff2955bee3e5de7f95fea"
-inputs = "126dbf558275fa6a92fde66c1729a11631be9781a30360305166a2f04f48f800"
-date = "2026-11-21"
+version = "swayward 26.12.0 (swayward-v26.12.0)"
+commit = "7969db65834cdbe75c41a591269e448e4aa4a8c0"
+inputs = "6c45f179d51a1029b82184fadf957f2c15ac8e2e6e41b8a3c70bd70bfd3c9545"
+date = "2026-12-29"
 normalization = "sway-ipc/normalize.toml"
 normalization_rules = ["runtime-identifiers", "focus-by-child-position", "rectangle-semantics", "backend-output-reference", "backend-output-properties", "backend-output-capabilities", "version-runtime-identity", "backend-output-name", "floating-rect-run-variance", "tree-rect-tolerance", "floating-percent-run-variance", "floating-descendant-percent-run-variance", "hidden-scratchpad-descendant-rect", "hidden-scratchpad-descendant-percent", "tree-percent-tolerance", "focus-child-position-comparison", "backend-mode-array-length"]
 scenario_isolation = "fresh compositor per scenario"
-difference_fields = 0
-match = 45
-mismatch = 0
+difference_fields = 1
+match = 44
+mismatch = 1
 unstable = 0
 not_applicable = 0
 
@@ -181,7 +181,8 @@ verdict = "match"
 [[result]]
 scenario = "scratchpad_shown"
 request = "events"
-verdict = "match"
+verdict = "mismatch"
+differences = ["$events: length 2 != 3"]
 
 [[result]]
 scenario = "sticky_workspace_switch"
