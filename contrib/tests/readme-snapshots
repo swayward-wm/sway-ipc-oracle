@@ -371,7 +371,7 @@ if sys.argv[1:] == ["--self-test"]:
     readme = RESULTS.read_text()
     pending = read_pending()
     edits = [("| 813 (539 abort causes", "| 814 (539 abort causes"),
-             ("| 1,470 | 12 | 368 | 606 | 1,470", "| 1,470 | 12 | 368 | 607 | 1,470"),
+             ("| 1,464 | 12 | 368 | 612 | 1,464", "| 1,464 | 12 | 368 | 613 | 1,464"),
              ("- 86 N-x11-all", "- 85 N-x11-all"),
              ("| 3,754 | 1 | 0 | 0 | 0 | 0 | 0 |", "| 3,754 | 1 | 0 | 0 | 0 | 0 | 0† |"),
              ("replays 416 distinct states", "replays 401 distinct states"),
