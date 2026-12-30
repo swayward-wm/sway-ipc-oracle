@@ -262,7 +262,7 @@ Sway IPC state by request:
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1,464 | 12 | 343 | 836 | 368 | 120 | 612 (70 not yet reviewed) |
 
-i3-suite review: 2,267 non-pass rows; 2,191 verified, 76 unverified, 70 of them unclassified.
+i3-suite review: 2,267 non-pass rows; 2,197 verified, 70 unverified, 70 of them unclassified.
 
 Comparable view of swayward `7969db65` (2,456 rows):
 

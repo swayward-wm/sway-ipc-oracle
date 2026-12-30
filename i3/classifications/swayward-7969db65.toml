@@ -5926,21 +5926,27 @@ file = "167-workspace_layout.t"
 assertion = 10
 outcome = "fail"
 reason = "swayward_tree_finding"
-reason_verified = false
+reason_verified = true
+citation = "i3/t/167-workspace_layout.t; sway/sway/tree/view.c:849-871,897-902; sway/sway/tree/workspace.c:939-951,985-995"
+note = "Matches pinned sway 1.12 (88869399): sway applies workspace_layout only via workspace_add_tiling, not container_add_sibling after focus parent."
 
 [[classification]]
 file = "167-workspace_layout.t"
 assertion = 12
 outcome = "fail"
 reason = "swayward_tree_finding"
-reason_verified = false
+reason_verified = true
+citation = "i3/t/167-workspace_layout.t; sway/sway/tree/view.c:849-871,897-902; sway/sway/tree/workspace.c:939-951,985-995"
+note = "Matches pinned sway 1.12 (88869399): sway applies workspace_layout only via workspace_add_tiling, not container_add_sibling after focus parent."
 
 [[classification]]
 file = "167-workspace_layout.t"
 assertion = 15
 outcome = "fail"
 reason = "swayward_tree_finding"
-reason_verified = false
+reason_verified = true
+citation = "i3/t/167-workspace_layout.t; sway/sway/tree/view.c:849-871,897-902; sway/sway/tree/workspace.c:939-951,985-995"
+note = "Matches pinned sway 1.12 (88869399): sway applies workspace_layout only via workspace_add_tiling, not container_add_sibling after focus parent."
 
 [[classification]]
 file = "167-workspace_layout.t"
@@ -5954,21 +5960,27 @@ file = "167-workspace_layout.t"
 assertion = 17
 outcome = "fail"
 reason = "swayward_tree_finding"
-reason_verified = false
+reason_verified = true
+citation = "i3/t/167-workspace_layout.t; sway/sway/tree/view.c:849-871,897-902; sway/sway/tree/workspace.c:939-951,985-995"
+note = "Matches pinned sway 1.12 (88869399): sway applies workspace_layout only via workspace_add_tiling, not container_add_sibling after focus parent."
 
 [[classification]]
 file = "167-workspace_layout.t"
 assertion = 19
 outcome = "fail"
 reason = "swayward_tree_finding"
-reason_verified = false
+reason_verified = true
+citation = "i3/t/167-workspace_layout.t; sway/sway/tree/view.c:849-871,897-902; sway/sway/tree/workspace.c:939-951,985-995"
+note = "Matches pinned sway 1.12 (88869399): sway applies workspace_layout only via workspace_add_tiling, not container_add_sibling after focus parent."
 
 [[classification]]
 file = "167-workspace_layout.t"
 assertion = 22
 outcome = "fail"
 reason = "swayward_tree_finding"
-reason_verified = false
+reason_verified = true
+citation = "i3/t/167-workspace_layout.t; sway/sway/tree/view.c:849-871,897-902; sway/sway/tree/workspace.c:939-951,985-995"
+note = "Matches pinned sway 1.12 (88869399): sway applies workspace_layout only via workspace_add_tiling, not container_add_sibling after focus parent."
 
 [[classification]]
 file = "167-workspace_layout.t"
