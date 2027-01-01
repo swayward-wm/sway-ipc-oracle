@@ -26,7 +26,9 @@ heights depend on it.
   and `pins.toml` is never written. Sway's baseline stays fixed.
 - `SHA` is a full 40-digit commit. The binary's checkout must be at `SHA` and
   clean, as for every other compositor, and results record `SHA`.
-- It requires `--out`, so a candidate never replaces a committed snapshot.
+- It requires `--out`, outside `sway-ipc/results/` and `i3/results/`, so a
+  candidate never replaces a committed snapshot.
+- Every mode checks these rules before it starts, `fuzz-self-test` included.
 - Without it, a bloodward run fails and says so.
 
 ## Check what the adapter preserves
@@ -46,4 +48,5 @@ GET_VERSION reports `variant` `bloodward` and a release, with no commit. So:
 
 - the result's commit comes from the source checkout, checked before the run;
 - each started compositor must report variant `bloodward`;
-- the binary's content hash must stay the same throughout the run.
+- the content hash behind the `--binary` path must stay the same throughout the
+  run. Moving a symlink to another build counts as a change.

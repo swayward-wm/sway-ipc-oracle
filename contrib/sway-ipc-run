@@ -102,6 +102,9 @@ def pin_candidate(args) -> None:
         raise RuntimeError("--candidate must be a full 40-digit commit")
     if args.out is None:
         raise RuntimeError("--candidate requires --out: it never writes a committed snapshot")
+    for results in (ROOT / "sway-ipc/results", ROOT / "i3/results"):
+        if args.out.resolve().is_relative_to(results.resolve()):
+            raise RuntimeError(f"--candidate cannot write to {results}: it holds committed snapshots")
     PINS["bloodward"] = args.candidate
 
 
@@ -910,7 +913,8 @@ class Adapter:
 
     def require_same_binary(self):
         """For a compositor whose GET_VERSION names no commit: the binary must not change mid-run."""
-        binary = Path(self.args.binary).resolve()
+        # Keyed by the path as given: a symlink moved to another build is a change too.
+        binary = Path(self.args.binary)
         digest = hashlib.sha256(binary.read_bytes()).hexdigest()
         if BINARY_DIGESTS.setdefault(binary, digest) != digest:
             raise RuntimeError(f"{binary} changed during the run; was it rebuilt?")
@@ -3096,9 +3100,9 @@ def main():
     args = parser.parse_args()
     if args.steps is None:
         args.steps = 40 if args.generator == "v3" else 10
+    pin_candidate(args)
     if args.mode == "fuzz-self-test":
         return fuzz_self_test(args.binary)
-    pin_candidate(args)
     if args.mode in ("command-fuzz", "wire-fuzz"):
         return fuzz_main(args, parser)
     if args.mode == "differential":

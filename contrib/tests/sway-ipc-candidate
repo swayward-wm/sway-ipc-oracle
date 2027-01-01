@@ -48,12 +48,34 @@ assert "bloodward only" in refusal(runner.pin_candidate, arguments(mode="differe
 for short in ("a" * 39, "a" * 41, "A" * 40, "main", ""):
     assert "40-digit" in refusal(runner.pin_candidate, arguments(candidate=short))
 assert "--out" in refusal(runner.pin_candidate, arguments(out=None))
+for snapshot in ("sway-ipc/results/sway-1.12.toml", "sway-ipc/results/new/x.toml", "sway-ipc/results",
+                 "sway-ipc/../sway-ipc/results/x.toml", "i3/results/sway-1.12.toml"):
+    assert "committed snapshots" in refusal(runner.pin_candidate, arguments(out=ROOT / snapshot))
 assert runner.PINS == committed, "a refused candidate moved a pin"
 runner.pin_candidate(arguments(compositor="sway", candidate=None))
 assert runner.PINS == committed
 
+
+def cli(*values):
+    return subprocess.run([sys.executable, "-B", ROOT / "contrib/sway-ipc-run", *values],
+                          cwd=ROOT, capture_output=True, text=True, timeout=60)
+
+
+# Every mode checks the candidate before it does anything.
+snapshot = ROOT / "sway-ipc/results/sway-1.12.toml"
+before = snapshot.read_bytes()
+for mode in ("fuzz-self-test", "scenarios"):
+    for out, why in (((), "requires --out"), (("--out", "sway-ipc/results/sway-1.12.toml"), "committed snapshots")):
+        run = cli(mode, "--compositor", "bloodward", "--binary", "/nonexistent/bloodward",
+                  "--candidate", "a" * 40, *out)
+        assert run.returncode == 2 and why in run.stderr, run
+assert snapshot.read_bytes() == before
+
 with tempfile.TemporaryDirectory(prefix="oracle-candidate-", dir="/tmp") as work:
     repo = Path(work)
+    (repo / "results").symlink_to(ROOT / "sway-ipc/results")
+    assert "committed snapshots" in refusal(runner.pin_candidate, arguments(out=repo / "results/x.toml"))
+    (repo / "results").unlink()
     (repo / "build").mkdir()
     binary = repo / "build/bloodward"
     binary.write_bytes(b"one")
@@ -79,6 +101,15 @@ with tempfile.TemporaryDirectory(prefix="oracle-candidate-", dir="/tmp") as work
     assert "variant" in refusal(adapter.check_started_build, {"variant": "sway"})
     binary.write_bytes(b"two")
     assert "changed during the run" in refusal(adapter.check_started_build, reply)
+    # Pointing a symlink at another build between starts is a change, even if neither build changed.
+    (repo / "build/other").write_bytes(b"other")
+    link = repo / "build/link"
+    link.symlink_to("bloodward")
+    linked = runner.BloodwardAdapter(argparse.Namespace(binary=link, timeout=1), repo)
+    assert linked.check_started_build(reply) is reply
+    link.unlink()
+    link.symlink_to("other")
+    assert "changed during the run" in refusal(linked.check_started_build, reply)
     assert adapter.rendered_config() == runner.SwayAdapter(adapter.args, repo).rendered_config()
 
 assert (ROOT / "pins.toml").read_bytes() == pins_file

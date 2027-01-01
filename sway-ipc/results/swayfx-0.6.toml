@@ -7,7 +7,7 @@
 compositor = "swayfx"
 version = "0.6-fd71a6bd (Nov 21 2026, branch 'HEAD')"
 commit = "fd71a6bdc061bd633b488ae7b83e8a6981d22f86"
-inputs = "542f4fadc3b74aa7d5070a19673e2f600b0a7b1e508ce08900d2cfcd5e0a7e2d"
+inputs = "4d1bbb38c0f3aacaf5a286795e217022b36ffc057ed3ac55d347b7d968b44387"
 date = "2026-11-22"
 normalization = "sway-ipc/normalize.toml"
 normalization_rules = ["runtime-identifiers", "focus-by-child-position", "rectangle-semantics", "backend-output-reference", "backend-output-properties", "backend-output-capabilities", "version-runtime-identity", "backend-output-name", "floating-rect-run-variance", "tree-rect-tolerance", "floating-percent-run-variance", "floating-descendant-percent-run-variance", "hidden-scratchpad-descendant-rect", "hidden-scratchpad-descendant-percent", "tree-percent-tolerance", "focus-child-position-comparison", "backend-mode-array-length", "swayfx-version-original-version", "swayfx-output-layer-shell-surfaces"]
