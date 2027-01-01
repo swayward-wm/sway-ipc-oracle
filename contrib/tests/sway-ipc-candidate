@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""--candidate pins bloodward for one process, moves no other pin, and keeps every build check.
+
+No compositor is started.
+"""
+
+import argparse
+import importlib.machinery
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True
+runner = importlib.machinery.SourceFileLoader(
+    "sway_ipc_run", str(ROOT / "contrib/sway-ipc-run")
+).load_module()
+committed = dict(runner.PINS)
+pins_file = (ROOT / "pins.toml").read_bytes()
+
+
+def arguments(**changes):
+    values = {"mode": "scenarios", "compositor": "bloodward", "a": "sway", "b": "swayward",
+              "candidate": "a" * 40, "out": Path("/nonexistent/out.toml"), **changes}
+    return argparse.Namespace(**values)
+
+
+def refusal(function, *values):
+    try:
+        function(*values)
+    except RuntimeError as error:
+        return str(error)
+    raise AssertionError(f"{function.__name__} accepted {values}")
+
+
+def git(repo, *values):
+    return subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", *values],
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+assert "no committed pin" in refusal(runner.pin_candidate, arguments(candidate=None))
+assert "no committed pin" in refusal(
+    runner.pin_candidate, arguments(mode="differential", compositor=None, b="bloodward", candidate=None))
+for other in ("sway", "swayward", "i3"):
+    assert "bloodward only" in refusal(runner.pin_candidate, arguments(compositor=other))
+assert "bloodward only" in refusal(runner.pin_candidate, arguments(mode="differential"))
+for short in ("a" * 39, "a" * 41, "A" * 40, "main", ""):
+    assert "40-digit" in refusal(runner.pin_candidate, arguments(candidate=short))
+assert "--out" in refusal(runner.pin_candidate, arguments(out=None))
+assert runner.PINS == committed, "a refused candidate moved a pin"
+runner.pin_candidate(arguments(compositor="sway", candidate=None))
+assert runner.PINS == committed
+
+with tempfile.TemporaryDirectory(prefix="oracle-candidate-", dir="/tmp") as work:
+    repo = Path(work)
+    (repo / "build").mkdir()
+    binary = repo / "build/bloodward"
+    binary.write_bytes(b"one")
+    (repo / ".gitignore").write_text("build/\n")
+    git(repo, "init", "-q")
+    git(repo, "add", ".gitignore")
+    git(repo, "commit", "-qm", "init")
+    head = git(repo, "rev-parse", "HEAD")
+
+    # The ordinary checkout checks still run, against the candidate.
+    runner.pin_candidate(arguments())
+    assert "expected pinned commit" in refusal(runner.require_clean_binary, binary, "bloodward")
+    runner.pin_candidate(arguments(mode="differential", compositor=None, b="bloodward", candidate=head))
+    assert runner.require_clean_binary(binary, "bloodward") == head
+    (repo / "dirty").write_text("")
+    assert "dirty" in refusal(runner.require_clean_binary, binary, "bloodward")
+    assert {**runner.PINS, "bloodward": None} == {**committed, "bloodward": None}
+
+    adapter = runner.BloodwardAdapter(argparse.Namespace(binary=binary, timeout=1), repo)
+    reply = {"variant": "bloodward", "human_readable": "bloodward 0.1.0"}
+    assert adapter.check_started_build(reply) is reply
+    assert adapter.check_started_build(reply) is reply
+    assert "variant" in refusal(adapter.check_started_build, {"variant": "sway"})
+    binary.write_bytes(b"two")
+    assert "changed during the run" in refusal(adapter.check_started_build, reply)
+    assert adapter.rendered_config() == runner.SwayAdapter(adapter.args, repo).rendered_config()
+
+assert (ROOT / "pins.toml").read_bytes() == pins_file
+print("sway-ipc-candidate: ok")

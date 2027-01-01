@@ -55,7 +55,7 @@ Use regular clones, not git worktrees.
 ## Measure your compositor
 
 Start with malformed commands: crashes and hangs are useful without a baseline.
-Adapters exist for i3, sway, swayward, swayfx, scroll, miracle-wm and swirl.
+Adapters exist for i3, sway, swayward, swayfx, scroll, miracle-wm, swirl and bloodward.
 For another compositor, [add an adapter](adding-a-compositor.md); tests stay unchanged.
 
 Sway is accepted only at the captured reference pin; use pr-check for sway changes.

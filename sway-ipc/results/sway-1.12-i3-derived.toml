@@ -7,7 +7,7 @@
 compositor = "sway"
 version = "1.12-88869399 (Nov 21 2026, branch 'HEAD')"
 commit = "88869399f421d9180dd8b6ed0b5a1f4a3585d252"
-inputs = "eb714f8c4ff9fc3a762186a4b98bb172ae2cfb1530dc66c4ccc0b2ce9fe4255f"
+inputs = "f1cc5288e53b146962539fdfaa7b36224d87525a541c14df4227259d509ce673"
 date = "2026-11-21"
 normalization = "sway-ipc/normalize.toml"
 normalization_rules = ["runtime-identifiers", "focus-by-child-position", "rectangle-semantics", "backend-output-reference", "backend-output-properties", "backend-output-capabilities", "version-runtime-identity", "backend-output-name", "floating-rect-run-variance", "tree-rect-tolerance", "floating-percent-run-variance", "floating-descendant-percent-run-variance", "hidden-scratchpad-descendant-rect", "hidden-scratchpad-descendant-percent", "tree-percent-tolerance", "focus-child-position-comparison", "backend-mode-array-length"]

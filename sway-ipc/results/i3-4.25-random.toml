@@ -6,7 +6,7 @@
 compositor = "i3"
 version = "4.25-25-g9be3249a"
 commit = "9be3249ac5b377ed3270e36bca83df53d8023337"
-inputs = "ffddfc12e187d4a9a03873c2bcd224b8e79069fcb11321ff9d20b89d6fee027a"
+inputs = "70dff0eba767f44603489162d512c2986881730554d936a1cd60c3b160d429e1"
 date = "2026-10-22"
 normalization = "sway-ipc/normalize.toml"
 scenario_isolation = "fresh compositor per seed"

@@ -85,6 +85,26 @@ def require_clean_binary(binary: Path, compositor: str) -> str:
     return commit
 
 
+def pin_candidate(args) -> None:
+    """Pin bloodward to --candidate SHA, for this process only; no other pin can move.
+
+    bloodward has no committed pin or snapshot yet, so without the flag there is
+    nothing to check a build against. See sway-ipc/adapters/bloodward.md.
+    """
+    measured = (args.a, args.b) if args.mode == "differential" else (args.compositor,)
+    if args.candidate is None:
+        if "bloodward" in measured and "bloodward" not in PINS:
+            raise RuntimeError("bloodward has no committed pin; pass --candidate SHA")
+        return
+    if "bloodward" not in measured:
+        raise RuntimeError("--candidate pins bloodward only; every other pin is pins.toml's")
+    if not re.fullmatch(r"[0-9a-f]{40}", args.candidate):
+        raise RuntimeError("--candidate must be a full 40-digit commit")
+    if args.out is None:
+        raise RuntimeError("--candidate requires --out: it never writes a committed snapshot")
+    PINS["bloodward"] = args.candidate
+
+
 def source_checkout(binary: Path):
     """The nearest enclosing git checkout of binary, or None."""
     probe = binary.resolve().parent
@@ -807,6 +827,10 @@ def compare(expected, actual, request, rules):
     return list(dict.fromkeys(differences))
 
 
+# Content hash of each binary at its first start, for Adapter.require_same_binary.
+BINARY_DIGESTS = {}
+
+
 class Adapter:
     capabilities = frozenset()
     # Config translations that apply to every row this adapter measures; written
@@ -883,6 +907,13 @@ class Adapter:
                 f"{PINS[name][:8]}; was the binary rebuilt during the run?"
             )
         return version_reply
+
+    def require_same_binary(self):
+        """For a compositor whose GET_VERSION names no commit: the binary must not change mid-run."""
+        binary = Path(self.args.binary).resolve()
+        digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+        if BINARY_DIGESTS.setdefault(binary, digest) != digest:
+            raise RuntimeError(f"{binary} changed during the run; was it rebuilt?")
 
     def start_process(self, command, log):
         runtime = self.env.pop("XDG_RUNTIME_DIR", None)
@@ -1423,8 +1454,6 @@ class SwirlAdapter(ScrollAdapter):
     binary's content hash instead. See sway-ipc/adapters/swirl.md.
     """
 
-    binary_digests = {}
-
     @staticmethod
     def version_details(reply):
         return reply.get("human_readable", "unknown"), "unknown"
@@ -1433,20 +1462,38 @@ class SwirlAdapter(ScrollAdapter):
         """swirl reports no commit: require its variant and release, and the same binary all run."""
         if (version_reply.get("variant"), version_reply.get("human_readable")) != ("swirl", "1.13-dev"):
             raise RuntimeError(f"started swirl reports {version_reply!r}, expected swirl 1.13-dev")
-        binary = Path(self.args.binary).resolve()
-        digest = hashlib.sha256(binary.read_bytes()).hexdigest()
-        if self.binary_digests.setdefault(binary, digest) != digest:
-            raise RuntimeError(f"{binary} changed during the run; was it rebuilt?")
+        self.require_same_binary()
+        return version_reply
+
+
+class BloodwardAdapter(SwayAdapter):
+    """bloodward runs sway's config, commands and fake-output mapping unchanged.
+
+    Its GET_VERSION carries no commit, so a started build is checked by its
+    variant and by the binary's content hash. Its pin comes from --candidate.
+    See sway-ipc/adapters/bloodward.md.
+    """
+
+    @staticmethod
+    def version_details(reply):
+        return reply.get("human_readable", "unknown"), "unknown"
+
+    def check_started_build(self, version_reply):
+        if version_reply.get("variant") != "bloodward":
+            raise RuntimeError(f"started bloodward reports {version_reply!r}, expected variant bloodward")
+        self.require_same_binary()
         return version_reply
 
 
 ADAPTERS = {"sway": SwayAdapter, "swayward": SwaywardAdapter, "swayfx": SwayFXAdapter,
-            "scroll": ScrollAdapter, "swirl": SwirlAdapter, "miracle-wm": MiracleAdapter, "i3": I3Adapter}
+            "scroll": ScrollAdapter, "swirl": SwirlAdapter, "miracle-wm": MiracleAdapter, "i3": I3Adapter,
+            "bloodward": BloodwardAdapter}
 DIFFERENTIAL_CONFIGS = {
     "sway": "font monospace 10\ndefault_border normal 2\noutput * mode 1280x720\noutput * bg #000000 solid_color\n",
     "swayfx": "font monospace 10\ndefault_border normal 2\noutput * mode 1280x720\noutput * bg #000000 solid_color\n",
     "scroll": "font monospace 10\ndefault_border normal 2\noutput * mode 1280x720\noutput * bg #000000 solid_color\n",
     "swirl": "font monospace 10\ndefault_border normal 2\noutput * mode 1280x720\noutput * bg #000000 solid_color\n",
+    "bloodward": "font monospace 10\ndefault_border normal 2\noutput * mode 1280x720\noutput * bg #000000 solid_color\n",
     "swayward": "output \"headless-1\" { mode custom=true \"1280x720@60\"; scale 1; }\nlayout { default-border \"normal\" width=2; default-floating-border \"normal\" width=2; border { on; width 2; }; }\n",
     "miracle-wm": MIRACLE_CONFIG,
 }
@@ -3014,6 +3061,8 @@ def main():
     parser.add_argument("mode", nargs="?", choices=("scenarios", "differential", "i3-derived", "random", "command-fuzz", "wire-fuzz", "fuzz-self-test"), default="scenarios")
     parser.add_argument("--compositor", choices=ADAPTERS)
     parser.add_argument("--binary", type=Path)
+    parser.add_argument("--candidate", metavar="SHA",
+                        help="measure bloodward at this full commit instead of a pins.toml pin; requires --out")
     parser.add_argument("--scenario", action="append")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--capture", action="store_true", help="replace selected sway fixtures")
@@ -3049,6 +3098,7 @@ def main():
         args.steps = 40 if args.generator == "v3" else 10
     if args.mode == "fuzz-self-test":
         return fuzz_self_test(args.binary)
+    pin_candidate(args)
     if args.mode in ("command-fuzz", "wire-fuzz"):
         return fuzz_main(args, parser)
     if args.mode == "differential":

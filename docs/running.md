@@ -62,6 +62,7 @@ Use repeated `--scenario NAME` arguments to run a subset.
 | `swayfx` | Subclass of the sway adapter, no translations. | [swayfx.md](../sway-ipc/adapters/swayfx.md): two reply extensions, renderer requirement |
 | `scroll` | Subclass of the sway adapter. Sets `SCROLLSOCK`, turns animations off. | [scroll.md](../sway-ipc/adapters/scroll.md) |
 | `swirl` | Subclass of the scroll adapter (a rebrand of scroll 1.12.17). `GET_VERSION` names no commit, so it checks the build another way. | [swirl.md](../sway-ipc/adapters/swirl.md) |
+| `bloodward` | Subclass of the sway adapter, no translations. Has no committed pin: pass `--candidate SHA --out PATH`. | [bloodward.md](../sway-ipc/adapters/bloodward.md) |
 | `miracle-wm` | Mir compositor on Mir's virtual display and stub input. Translates config to YAML and outputs to `--virtual-output` sizes. Resets by closing fixture windows from the client, since it has no `kill`. | [miracle-wm.md](../sway-ipc/adapters/miracle-wm.md): translations and requests recorded as not applicable |
 
 ### What the runner does
