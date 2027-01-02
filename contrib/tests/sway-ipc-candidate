@@ -112,5 +112,21 @@ with tempfile.TemporaryDirectory(prefix="oracle-candidate-", dir="/tmp") as work
     assert "changed during the run" in refusal(linked.check_started_build, reply)
     assert adapter.rendered_config() == runner.SwayAdapter(adapter.args, repo).rendered_config()
 
+# i3-suite-run has the same rules.
+suite = importlib.machinery.SourceFileLoader("i3_suite_run", str(ROOT / "contrib/i3-suite-run")).load_module()
+for changes, why in (({"candidate": None}, "no committed pin"), ({"compositor": "sway"}, "bloodward only"),
+                     ({"candidate": "a" * 39}, "40-digit"), ({"out": None}, "requires --out"),
+                     ({"out": ROOT / "i3/results/sway-1.12.toml"}, "committed snapshots"),
+                     ({"out": ROOT / "sway-ipc/results/x.toml"}, "committed snapshots")):
+    try:
+        suite.pin_candidate(arguments(**changes))
+    except SystemExit as error:
+        assert why in str(error), (changes, error)
+    else:
+        raise AssertionError(f"i3-suite-run accepted {changes}")
+assert suite.PINS == committed
+suite.pin_candidate(arguments())
+assert suite.PINS == {**committed, "bloodward": "a" * 40}
+
 assert (ROOT / "pins.toml").read_bytes() == pins_file
 print("sway-ipc-candidate: ok")

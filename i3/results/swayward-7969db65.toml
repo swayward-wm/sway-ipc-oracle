@@ -7,7 +7,7 @@ compositor = "swayward"
 version = "swayward 26.12.0 (swayward-v26.12.0)\nniri base: 916ab0ab (v26.12)"
 commit = "7969db65834cdbe75c41a591269e448e4aa4a8c0"
 i3_suite_commit = "9be3249ac5b377ed3270e36bca83df53d8023337"
-inputs = "f1f6a31651b1d06aa44b34a25fc278ce7290e562076c74228f72379f42ef00ae"
+inputs = "b1f055d8b2617c1e29a317e0afc00db7b26754369a1cc1bfa0a451bea02e72a0"
 date = "2026-12-29"
 environment = "headless compositor with private IPC/X11 sockets and real X11 clients"
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run the unchanged vendored i3 suite against a pinned compositor.
 
-The i3 adapter delegates to i3's own complete-run.pl on Xvfb.  The sway and
-swayward adapters use the Perl launch and synchronization modules under
+The i3 adapter delegates to i3's own complete-run.pl on Xvfb.  The sway,
+swayward and bloodward adapters use the Perl launch and synchronization modules under
 ``i3/adapters``.  Every compositor process runs in a systemd user scope with a
 2 GiB memory limit, no swap, a timeout, and private IPC and display sockets.
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -39,6 +40,24 @@ I3_PIN = PINS["i3"]
 SWAY_PIN = PINS["sway"]
 PLAN = re.compile(r"^1\.\.(\d+)(?:\s+#\s*SKIP\b.*)?$", re.I)
 RESULT = re.compile(r"^(not ok|ok) (\d+)(.*)$")
+
+
+def pin_candidate(args) -> None:
+    """Pin bloodward to --candidate SHA for this process only, as contrib/sway-ipc-run does."""
+    if args.candidate is None:
+        if args.compositor == "bloodward" and "bloodward" not in PINS:
+            raise SystemExit("bloodward has no committed pin; pass --candidate SHA")
+        return
+    if args.compositor != "bloodward":
+        raise SystemExit("--candidate pins bloodward only; every other pin is pins.toml's")
+    if not re.fullmatch(r"[0-9a-f]{40}", args.candidate):
+        raise SystemExit("--candidate must be a full 40-digit commit")
+    if args.out is None:
+        raise SystemExit("--candidate requires --out: it never writes a committed snapshot")
+    for results in (ROOT / "sway-ipc/results", ROOT / "i3/results"):
+        if args.out.resolve().is_relative_to(results.resolve()):
+            raise SystemExit(f"--candidate cannot write to {results}: it holds committed snapshots")
+    PINS["bloodward"] = args.candidate
 
 
 def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
@@ -158,7 +177,7 @@ def emit(path: Path, compositor: str, version: str, commit: str,
             continue
         if test.name in unstable:
             lines.append(f"unstable_assertions = {unstable[test.name]}")
-        if compositor in {"sway", "swayward"}:
+        if compositor in {"sway", "swayward", "bloodward"}:
             adaptations = wayland_adaptations(test, compositor)
             if adaptations:
                 adapted = ", ".join(f'"{rule}"' for rule in adaptations)
@@ -315,6 +334,8 @@ def wayland_adapter(args) -> None:
     compositor_commit = require_clean_checkout(
         binary_checkout(binary), PINS[args.compositor], args.compositor
     )
+    # bloodward's GET_VERSION names no commit, so its build is known by content.
+    digest = hashlib.sha256(binary.read_bytes()).hexdigest()
     adapter = ROOT / "i3/adapters" / args.compositor
     if not adapter.is_dir():
         raise SystemExit(f"missing adapter: {adapter}")
@@ -370,6 +391,8 @@ perl -I"$STAGE" -Mswaycal::Shim t/{shlex.quote(test.name)}
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.parallel) as pool:
             for code, name in pool.map(run_one, selected_tests(args)):
                 print(f"EXIT={code} {name}")
+    if hashlib.sha256(binary.read_bytes()).hexdigest() != digest:
+        raise SystemExit(f"{binary} changed during the run; was it rebuilt?")
     taps = {p.name.removesuffix('.tap'): p.read_text(errors='replace') for p in out.glob('*.tap')}
     if args.require_complete:
         selected_names = {test.name for test in selected_tests(args)}
@@ -413,7 +436,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(
         description="Run the unchanged vendored i3 suite against a pinned compositor."
     )
-    ap.add_argument("--compositor", choices=("i3", "sway", "swayward"))
+    ap.add_argument("--compositor", choices=("i3", "sway", "swayward", "bloodward"))
     ap.add_argument("--self-test", action="store_true", help="test the embedded TAP parser and exit")
     ap.add_argument("--files", action="append", default=[], metavar="FILE",
                     help="run only FILE (repeatable; positional file names remain supported)")
@@ -430,6 +453,8 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--file-timeout", type=int, default=180)
     ap.add_argument("--binary")
+    ap.add_argument("--candidate", metavar="SHA",
+                    help="measure bloodward at this full commit instead of a pins.toml pin; requires --out")
     ap.add_argument("--record-commands", action="store_true",
                     help="record replayable sway commands with test provenance")
     ap.add_argument("--require-complete", action="store_true",
@@ -448,6 +473,7 @@ def main() -> int:
         parse_shard(args.shard)
     if args.compositor is None:
         ap.error("--compositor is required unless --self-test or --merge is used")
+    pin_candidate(args)
     if args.compositor == "i3":
         i3_adapter(args)
     else:

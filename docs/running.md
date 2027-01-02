@@ -27,12 +27,13 @@ Build the pinned i3 and compositor first. Then run one command per result:
 ./contrib/i3-suite-run --compositor i3
 ./contrib/i3-suite-run --compositor sway --binary /path/to/pinned/sway
 ./contrib/i3-suite-run --compositor swayward --binary /path/to/pinned/swayward
+./contrib/i3-suite-run --compositor bloodward --binary /path/to/bloodward --candidate SHA --out PATH
 ```
 
 - i3 runs upstream `complete-run.pl` on Xvfb.
 - Sway and swayward run each unchanged test against a headless compositor.
   Each has a private IPC socket and a private X11 socket directory.
-- Sway owns Xwayland. Swayward uses xwayland-satellite.
+- Sway and bloodward own Xwayland. Swayward uses xwayland-satellite.
 - Every run has a 2 GiB memory cap, no swap and a wall-time limit.
 
 Adapter boundaries are in [`i3/adapters/`](../i3/adapters/).

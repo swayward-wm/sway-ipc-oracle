@@ -85,7 +85,7 @@ wait
 
 ## Other compositors
 
-Only i3, sway and swayward have an i3-suite adapter. The others have sway-IPC
+Only i3, sway, swayward and bloodward have an i3-suite adapter. The others have sway-IPC
 snapshots only. Run their corpora with `contrib/sway-ipc-run` in the same
 container, as in [Run the corpora](running.md).
 
