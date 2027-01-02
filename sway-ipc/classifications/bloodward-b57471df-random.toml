@@ -1,0 +1,8 @@
+# Review of stable random-v1 mismatches at the Bloodward pin.
+
+[[classification]]
+seeds = [350]
+triage = "design difference"
+finding = "closed-window-does-not-delay-transaction"
+reason = "After kill and the next window map, the captured Sway tree still has a borderless node at this position. Bloodward removes the destroyed view from its transaction waiters instead of waiting for a commit it cannot make, yielding a normal bordered node by the query."
+source = "https://github.com/swayward-wm/bloodward/blob/b57471df40a64c8e96660c90744dada2d0e4f804/src/tree/transaction.blood#L71-L92; https://github.com/swayward-wm/bloodward/blob/b57471df40a64c8e96660c90744dada2d0e4f804/docs/PLAN.md#52-oracle-rungs"

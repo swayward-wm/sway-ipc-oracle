@@ -1,0 +1,29 @@
+# Review of stable wire-fuzz mismatches at the Bloodward pin (CI budget).
+
+[[classification]]
+case = "truncated-header"
+triage = "design difference"
+finding = "close-incomplete-stream-on-eof"
+reason = "The peer half-closes before a complete header. Bloodward discards the incomplete frame and closes instead of leaving the client waiting for a reply that cannot arrive."
+source = "https://github.com/swayward-wm/bloodward/blob/b57471df40a64c8e96660c90744dada2d0e4f804/src/ipc/server.blood#L45-L57; docs/PLAN.md §5.2 at the Bloodward pin"
+
+[[classification]]
+case = "truncated-payload"
+triage = "design difference"
+finding = "close-incomplete-stream-on-eof"
+reason = "The peer half-closes before supplying the advertised payload. Bloodward drains and closes; Sway's fixture waited until the timeout."
+source = "https://github.com/swayward-wm/bloodward/blob/b57471df40a64c8e96660c90744dada2d0e4f804/src/ipc/server.blood#L45-L57; src/ipc/frame.blood:49-74 and docs/PLAN.md §5.2 at the Bloodward pin"
+
+[[classification]]
+case = "oversized-length"
+triage = "design difference"
+finding = "close-oversized-stream-on-eof"
+reason = "The length exceeds the decoder's body limit. Bloodward discards the body without buffering it and closes at EOF instead of leaving the oversize half-closed stream open."
+source = "https://github.com/swayward-wm/bloodward/blob/b57471df40a64c8e96660c90744dada2d0e4f804/src/ipc/frame.blood#L48-L74; src/ipc/server.blood:45-57 and docs/PLAN.md §5.2 at the Bloodward pin"
+
+[[classification]]
+case = "command-invalid-utf8"
+triage = "design difference"
+finding = "valid-json-for-invalid-utf8"
+reason = "Bloodward rejects the invalid command with a well-formed JSON parse error instead of echoing invalid UTF-8 into the JSON reply."
+source = "https://github.com/swayward-wm/bloodward/blob/b57471df40a64c8e96660c90744dada2d0e4f804/src/ipc/server.blood#L276-L296; docs/PLAN.md §5.2 at the Bloodward pin"

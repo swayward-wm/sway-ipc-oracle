@@ -39,9 +39,16 @@ def git(repo, *values):
                           check=True, capture_output=True, text=True).stdout.strip()
 
 
-assert "no committed pin" in refusal(runner.pin_candidate, arguments(candidate=None))
-assert "no committed pin" in refusal(
-    runner.pin_candidate, arguments(mode="differential", compositor=None, b="bloodward", candidate=None))
+runner.pin_candidate(arguments(candidate=None))
+runner.pin_candidate(arguments(mode="differential", compositor=None, b="bloodward", candidate=None))
+assert runner.PINS == committed
+pin = runner.PINS.pop("bloodward")
+try:
+    assert "no committed pin" in refusal(runner.pin_candidate, arguments(candidate=None))
+    assert "no committed pin" in refusal(
+        runner.pin_candidate, arguments(mode="differential", compositor=None, b="bloodward", candidate=None))
+finally:
+    runner.PINS["bloodward"] = pin
 for other in ("sway", "swayward", "i3"):
     assert "bloodward only" in refusal(runner.pin_candidate, arguments(compositor=other))
 assert "bloodward only" in refusal(runner.pin_candidate, arguments(mode="differential"))
@@ -70,6 +77,12 @@ for mode in ("fuzz-self-test", "scenarios"):
                   "--candidate", "a" * 40, *out)
         assert run.returncode == 2 and why in run.stderr, run
 assert snapshot.read_bytes() == before
+
+# i3-derived must check the checkout before it attempts any replay, even
+# though Bloodward's GET_VERSION does not contain a commit to check later.
+run = cli("i3-derived", "--compositor", "bloodward", "--binary", "/nonexistent/bloodward",
+          "--candidate", "a" * 40, "--out", "/nonexistent/out.toml")
+assert run.returncode == 2 and "cannot find source checkout" in run.stderr, run
 
 with tempfile.TemporaryDirectory(prefix="oracle-candidate-", dir="/tmp") as work:
     repo = Path(work)
@@ -114,7 +127,17 @@ with tempfile.TemporaryDirectory(prefix="oracle-candidate-", dir="/tmp") as work
 
 # i3-suite-run has the same rules.
 suite = importlib.machinery.SourceFileLoader("i3_suite_run", str(ROOT / "contrib/i3-suite-run")).load_module()
-for changes, why in (({"candidate": None}, "no committed pin"), ({"compositor": "sway"}, "bloodward only"),
+suite.pin_candidate(arguments(candidate=None))
+pin = suite.PINS.pop("bloodward")
+try:
+    suite.pin_candidate(arguments(candidate=None))
+except SystemExit as error:
+    assert "no committed pin" in str(error)
+else:
+    raise AssertionError("i3-suite-run accepted an unpinned bloodward without --candidate")
+finally:
+    suite.PINS["bloodward"] = pin
+for changes, why in (({"compositor": "sway"}, "bloodward only"),
                      ({"candidate": "a" * 39}, "40-digit"), ({"out": None}, "requires --out"),
                      ({"out": ROOT / "i3/results/sway-1.12.toml"}, "committed snapshots"),
                      ({"out": ROOT / "sway-ipc/results/x.toml"}, "committed snapshots")):

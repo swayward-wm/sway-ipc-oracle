@@ -88,8 +88,7 @@ def require_clean_binary(binary: Path, compositor: str) -> str:
 def pin_candidate(args) -> None:
     """Pin bloodward to --candidate SHA, for this process only; no other pin can move.
 
-    bloodward has no committed pin or snapshot yet, so without the flag there is
-    nothing to check a build against. See sway-ipc/adapters/bloodward.md.
+    Without the flag, use the committed pin. See sway-ipc/adapters/bloodward.md.
     """
     measured = (args.a, args.b) if args.mode == "differential" else (args.compositor,)
     if args.candidate is None:
@@ -1474,8 +1473,8 @@ class BloodwardAdapter(SwayAdapter):
     """bloodward runs sway's config, commands and fake-output mapping unchanged.
 
     Its GET_VERSION carries no commit, so a started build is checked by its
-    variant and by the binary's content hash. Its pin comes from --candidate.
-    See sway-ipc/adapters/bloodward.md.
+    variant and by the binary's content hash. The source checkout supplies
+    the commit. See sway-ipc/adapters/bloodward.md.
     """
 
     @staticmethod
@@ -2030,6 +2029,9 @@ def i3_derived_main(args, parser):
         print(f"captured {len(scenarios)} distinct shapes; skipped {len(skips)} sequences")
         return 0
 
+    # Bloodward's version reply has no commit. Check the checkout before
+    # replay, then record that verified revision, not the reply's placeholder.
+    checked_commit = require_clean_binary(args.binary, args.compositor) if args.compositor == "bloodward" else None
     manifest = json.loads(manifest_path.read_text())
     scenarios = manifest["scenarios"]
     if args.scenario:
@@ -2051,7 +2053,7 @@ def i3_derived_main(args, parser):
         rows.extend(result)
     version, commit = ADAPTERS[args.compositor].version_details(version_reply)
     out = args.out or ROOT / "sway-ipc/results" / f"{PINS['snapshot'][args.compositor]}-i3-derived.toml"
-    counts, _ = write_results(out, args.compositor, version, commit, rows, rules,
+    counts, _ = write_results(out, args.compositor, version, checked_commit or commit, rows, rules,
                               "fresh compositor per derived i3 state", unstable=True)
     print("; ".join(f"{key}: {counts[key]}" for key in counts))
     return bool(counts.get("mismatch", 0))

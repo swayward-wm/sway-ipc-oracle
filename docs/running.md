@@ -27,7 +27,8 @@ Build the pinned i3 and compositor first. Then run one command per result:
 ./contrib/i3-suite-run --compositor i3
 ./contrib/i3-suite-run --compositor sway --binary /path/to/pinned/sway
 ./contrib/i3-suite-run --compositor swayward --binary /path/to/pinned/swayward
-./contrib/i3-suite-run --compositor bloodward --binary /path/to/bloodward --candidate SHA --out PATH
+env -u WAYLAND_DISPLAY -u SWAYSOCK -u DISPLAY WLR_BACKENDS=headless \
+  ./contrib/i3-suite-run --compositor bloodward --binary /path/to/bloodward --out PATH
 ```
 
 - i3 runs upstream `complete-run.pl` on Xvfb.
@@ -63,7 +64,7 @@ Use repeated `--scenario NAME` arguments to run a subset.
 | `swayfx` | Subclass of the sway adapter, no translations. | [swayfx.md](../sway-ipc/adapters/swayfx.md): two reply extensions, renderer requirement |
 | `scroll` | Subclass of the sway adapter. Sets `SCROLLSOCK`, turns animations off. | [scroll.md](../sway-ipc/adapters/scroll.md) |
 | `swirl` | Subclass of the scroll adapter (a rebrand of scroll 1.12.17). `GET_VERSION` names no commit, so it checks the build another way. | [swirl.md](../sway-ipc/adapters/swirl.md) |
-| `bloodward` | Subclass of the sway adapter, no translations. Has no committed pin: pass `--candidate SHA --out PATH`. | [bloodward.md](../sway-ipc/adapters/bloodward.md) |
+| `bloodward` | Subclass of the sway adapter, no translations. Use `--candidate SHA --out PATH` to measure a different commit. | [bloodward.md](../sway-ipc/adapters/bloodward.md) |
 | `miracle-wm` | Mir compositor on Mir's virtual display and stub input. Translates config to YAML and outputs to `--virtual-output` sizes. Resets by closing fixture windows from the client, since it has no `kill`. | [miracle-wm.md](../sway-ipc/adapters/miracle-wm.md): translations and requests recorded as not applicable |
 
 ### What the runner does

@@ -58,6 +58,7 @@ REQUESTS = {
 FAMILY = {
     # i3-only premises, or i3 semantics sway rejects by design (source-cited in the family text)
     "i3_parser_internals": "N-i3", "i3_append_layout": "N-i3", "sway_no_append_layout": "N-i3",
+    "i3_socket_discovery": "N-i3", "i3_output_content_node": "N-i3", "i3_in_place_restart": "N-i3",
     "i3_open_command": "N-i3", "sway_command_vocabulary": "N-i3", "sway_criteria_vocabulary": "N-i3", "sway_config_text": "N-i3",
     "i3_fake_outputs": "N-i3", "workspace_layout_stacked_keyword": "N-i3",
     "sway_ipc_root_border_width": "N-i3", "sway_ipc_internal_border_width": "N-i3",
@@ -82,8 +83,11 @@ FAMILY = {
     "swayward_tree_finding": "N-gap", "swayward_ipc_finding": "N-gap", "swayward_command_finding": "N-gap",
     "swayward_geometry_finding": "N-gap", "swayward_mapping_finding": "N-gap",
     "sway_no_bar": "N-gap", "sway_product_version": "N-gap",  # declared swayward deviations
+    "bloodward_i3_finding": "N-gap", "bloodward_no_shell_include": "N-gap",
+    "bloodward_i3_harness": "N-harness", "bloodward_unresolved_timeout": "N-harness",
+    "bloodward_missing_x11_atom": "N-gap",
 }
-DECLARED = {"sway_no_bar", "sway_product_version"}
+DECLARED = {"sway_no_bar", "sway_product_version", "bloodward_no_shell_include"}
 
 # File-level abort causes for UNREACHED rows, decided from the i3/t source.
 # They override the per-row reason because the row never ran.
@@ -177,7 +181,11 @@ class Snapshot:
             if f in KEEP_REVIEWED and verified and reason.startswith("swayward_") \
                     and reason.endswith("_finding") and FAMILY.get(reason) == "N-gap":
                 return "N-gap", "reviewed label kept in an EWMH/XTEST abort file: " + reason
-            override = ABORT_ONE.get((self.compositor, f)) or ABORT.get(f)
+            # These overrides were reviewed only for sway and swayward. A
+            # Bloodward file can abort at a different assertion or for a different reason.
+            override = ABORT_ONE.get((self.compositor, f))
+            if self.compositor in ("sway", "swayward") and override is None:
+                override = ABORT.get(f)
             if override:
                 return override[0], "abort point decided from the test source: " + override[1]
             if not verified:

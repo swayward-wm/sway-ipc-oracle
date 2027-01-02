@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 
-usage='usage: validate [reproduce {i3|sway|swayward|swayfx|scroll|swirl|miracle-wm|all} [--snapshot {i3-suite|sway-ipc}] [--shard K/N] [--out PATH]]'
+usage='usage: validate [reproduce {i3|sway|swayward|swayfx|scroll|swirl|miracle-wm|bloodward|all} [--snapshot {i3-suite|sway-ipc}] [--shard K/N] [--out PATH]]'
 if [[ ${1:-} == --help ]]; then
     echo "$usage"
     echo 'Validate the repository, or reproduce one independent snapshot in the oracle container.'
@@ -22,7 +22,7 @@ if [[ ${1:-} == reproduce ]]; then
         esac
     done
     case $mode in
-        i3|sway|swayward|swayfx|scroll|swirl|miracle-wm|all) ;;
+        i3|sway|swayward|swayfx|scroll|swirl|miracle-wm|bloodward|all) ;;
         *) echo "$usage" >&2; exit 2 ;;
     esac
     case $snapshot in
@@ -96,6 +96,7 @@ PY
             scroll) echo "$SCROLL_BINARY" ;;
             miracle-wm) echo "$MIRACLE_WM_BINARY" ;;
             swirl) echo "$SWIRL_BINARY" ;;
+            bloodward) echo "${BLOODWARD_BINARY:?set BLOODWARD_BINARY to a built checkout at the oracle pin}" ;;
         esac
     }
     run_i3_suite() {
@@ -125,6 +126,10 @@ PY
             --out "$result" || [[ $? == 1 ]]
     }
     run_one() {
+        if [[ $1 == bloodward ]]; then
+            export WLR_BACKENDS=headless
+            unset WAYLAND_DISPLAY SWAYSOCK DISPLAY
+        fi
         # SwayFX, scroll, swirl and miracle-wm have no i3-suite adapter; they have sway-IPC snapshots only.
         [[ $snapshot == sway-ipc || $1 == swayfx || $1 == scroll || $1 == swirl || $1 == miracle-wm ]] || run_i3_suite "$1"
         [[ $snapshot == i3-suite ]] || run_sway_ipc "$1"
@@ -137,13 +142,14 @@ PY
         run_one scroll
         run_one miracle-wm
         run_one swirl
+        if [[ -n ${BLOODWARD_BINARY:-} ]]; then run_one bloodward; fi
     else
         run_one "$mode"
     fi
     exit
 fi
 
-(($# == 0)) || { echo 'usage: validate [reproduce {i3|sway|swayward|swayfx|scroll|swirl|miracle-wm|all}]' >&2; exit 2; }
+(($# == 0)) || { echo "$usage" >&2; exit 2; }
 
 python3 - <<'PY'
 import re

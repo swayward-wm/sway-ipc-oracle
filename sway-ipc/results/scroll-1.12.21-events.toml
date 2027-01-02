@@ -7,7 +7,7 @@
 compositor = "scroll"
 version = "1.13-dev-f80c5820 (Nov 21 2026, branch 'HEAD')"
 commit = "f80c5820c0eebaad586f0008faecfe3ae62c307a"
-inputs = "a8a9fc1569b12d22fb9dfac1253375bf5ebd414401ddcacefec10d8ac1ff19b6"
+inputs = "eaf79f2d2c8a3b9616874a5a8de040279872ae2aba7628ba2b48f2f6d00f2c78"
 date = "2026-11-22"
 normalization = "sway-ipc/normalize.toml"
 normalization_rules = ["runtime-identifiers", "focus-by-child-position", "rectangle-semantics", "backend-output-reference", "backend-output-properties", "backend-output-capabilities", "version-runtime-identity", "backend-output-name", "floating-rect-run-variance", "tree-rect-tolerance", "floating-percent-run-variance", "floating-descendant-percent-run-variance", "hidden-scratchpad-descendant-rect", "hidden-scratchpad-descendant-percent", "tree-percent-tolerance", "focus-child-position-comparison", "backend-mode-array-length"]

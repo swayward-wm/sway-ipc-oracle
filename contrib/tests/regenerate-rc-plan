@@ -2,10 +2,12 @@
 """Self-test for contrib/regenerate-rc's unit plan, without Podman."""
 import argparse
 import importlib.machinery
+import os
 import pathlib
 import sys
 import tempfile
 import tomllib
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 root = pathlib.Path(__file__).resolve().parents[2]
@@ -17,6 +19,9 @@ snapshots = dict(pins["snapshot"])
 # depend on what pending.toml lists today (it is empty after a regeneration).
 pending = sorted(str(path.relative_to(root)) for oracle in ("i3", "sway-ipc")
                  for path in (root / oracle / "results").glob("*.toml"))
+bloodward_i3 = f"i3/results/{snapshots['bloodward']}.toml"
+if bloodward_i3 not in pending:
+    pending.append(bloodward_i3)
 units, unknown = rc.plan_units(snapshots, pending)
 names = [unit["name"] for unit in units]
 
@@ -34,7 +39,12 @@ for compositor in ("swayfx", "scroll", "miracle-wm", "swirl"):
     assert f"sway-ipc/{compositor}/i3-derived" not in names, compositor
 
 # Each new unit runs its own binary twice; only SwayFX gets the render node.
-run = rc.Run(argparse.Namespace(sha="0" * 40, dry_run=True, image="img", trial=None, shards=4))
+with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"BLOODWARD_CHECKOUT": directory}):
+    run = rc.Run(argparse.Namespace(sha="0" * 40, dry_run=True, image="img", trial=None, shards=4))
+    command = run.podman("true", "bloodward")
+    assert f"{directory}:/bloodward:ro" in command, command
+    assert "WLR_BACKENDS=headless" in command and "none" in command, command
+    assert "unset WAYLAND_DISPLAY SWAYSOCK DISPLAY" in command[-1], command
 for unit in units:
     steps = rc.unit_steps(unit, "w", 4)
     if unit["corpus"] != "i3-suite" and unit["name"] != "i3-derived-capture":
@@ -42,6 +52,10 @@ for unit in units:
     command = run.podman("true", unit["compositor"])
     assert ("--device" in command) == (unit["compositor"] == "swayfx"), (unit["name"], command)
 
+bloodward = next(unit for unit in units if unit["result"] == bloodward_i3)
+steps = rc.unit_steps(bloodward, "w", 4)
+assert [len(steps[index]) for index in (0, 2)] == [1, 1], steps
+assert all("--shard 1/1" in steps[index][0] for index in (0, 2)), steps
 # Agreement for other sway-ipc units: equal apart from the date line
 # (state, events and random: contrib/tests/regenerate-rc-agreement).
 with tempfile.TemporaryDirectory() as directory:

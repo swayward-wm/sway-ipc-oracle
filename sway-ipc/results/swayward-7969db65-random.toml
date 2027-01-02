@@ -6,7 +6,7 @@
 compositor = "swayward"
 version = "swayward 26.12.0 (swayward-v26.12.0)"
 commit = "7969db65834cdbe75c41a591269e448e4aa4a8c0"
-inputs = "009f799225329fabc63bc5374e84085c30ea885056f4b9740eb320fd4cc5a044"
+inputs = "ce7eea53b3f279338ab6371511b1bbd8d9e70680ab6bfb699d16e00710131b81"
 date = "2026-12-29"
 normalization = "sway-ipc/normalize.toml"
 normalization_rules = ["runtime-identifiers", "focus-by-child-position", "rectangle-semantics", "backend-output-reference", "backend-output-properties", "backend-output-capabilities", "version-runtime-identity", "backend-output-name", "floating-rect-run-variance", "tree-rect-tolerance", "floating-percent-run-variance", "floating-descendant-percent-run-variance", "hidden-scratchpad-descendant-rect", "hidden-scratchpad-descendant-percent", "tree-percent-tolerance", "focus-child-position-comparison", "backend-mode-array-length"]

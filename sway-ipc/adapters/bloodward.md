@@ -1,8 +1,8 @@
 # bloodward adapter
 
 `BloodwardAdapter` measures bloodward, a Sway-compatible compositor written in
-Blood. It is in development and has no committed pin or snapshot yet, so each
-run names the commit it measures.
+Blood. The published [results](../../docs/results.md#bloodward) use the commit
+in `pins.toml`; use `--candidate` to check a different commit.
 
 ## Run a first check
 
@@ -10,8 +10,8 @@ Build bloodward from a clean checkout, then run from an oracle clone:
 
 ```sh
 export FONTCONFIG_FILE="$(nix develop --command printenv FONTCONFIG_FILE)"
-./contrib/sway-ipc-run scenarios --compositor bloodward --binary "$BW" \
-  --candidate "$(git -C "$(dirname "$BW")" rev-parse HEAD)" \
+env -u WAYLAND_DISPLAY -u SWAYSOCK -u DISPLAY WLR_BACKENDS=headless \
+  ./contrib/sway-ipc-run scenarios --compositor bloodward --binary "$BW" \
   --scenario empty --scenario one_window --out "$OUT/o1.toml"
 ```
 
@@ -29,7 +29,7 @@ heights depend on it.
 - It requires `--out`, outside `sway-ipc/results/` and `i3/results/`, so a
   candidate never replaces a committed snapshot.
 - Every mode checks these rules before it starts, `fuzz-self-test` included.
-- Without it, a bloodward run fails and says so.
+- Without it, the runner checks the checkout against the committed pin.
 
 ## Check what the adapter preserves
 

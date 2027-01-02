@@ -313,7 +313,7 @@ README_PROSE = lambda: [
      f"{json.loads((ROOT / 'sway-ipc/random/sequences.json').read_text())['seeds']:,}"),
     (r"a further (\S+) in a wider vocabulary",
      f"{json.loads((ROOT / 'sway-ipc/random-v2/sequences.json').read_text())['seeds']:,}"),
-    (r"(\S+) compositors are measured", {7: "Seven"}.get(len(tomllib.load(open(ROOT / "pins.toml", "rb"))["snapshot"]),
+    (r"(\S+) compositors are measured", {7: "Seven", 8: "Eight"}.get(len(tomllib.load(open(ROOT / "pins.toml", "rb"))["snapshot"]),
                                            str(len(tomllib.load(open(ROOT / "pins.toml", "rb"))["snapshot"])))),
 ]
 

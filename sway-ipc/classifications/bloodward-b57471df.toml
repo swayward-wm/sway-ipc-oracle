@@ -1,0 +1,21 @@
+# Review of stable state mismatches at the Bloodward pin.
+
+[[classification]]
+rows = ["floating_split_on_fresh_workspace_representation.tree"]
+triage = "harness issue"
+finding = "floating-split-fixture-client-metrics"
+reason = "The floating child's height is outside tolerance. The same row fails in the pinned Sway self-replay; the fixture was captured with a different foot build."
+source = "sway-ipc/results/sway-1.12.toml (floating_split_on_fresh_workspace_representation.tree); https://github.com/swayward-wm/bloodward/blob/b57471df40a64c8e96660c90744dada2d0e4f804/docs/PLAN.md#52-oracle-rungs"
+
+[[classification]]
+rows = [
+  "floating_split_fullscreen_child_move_scratchpad_tiled_sibling_hidden.tree",
+  "floating_split_fullscreen_child_move_scratchpad_tiled_sibling_shown.tree",
+  "floating_split_fullscreen_child_move_scratchpad_tiled_sibling.tree",
+  "floating_split_fullscreen_child_move_scratchpad_tiled_sibling.workspaces",
+  "floating_split_fullscreen_child_move_scratchpad_tiled_sibling.outputs",
+]
+triage = "design difference"
+finding = "refocus-after-hiding-fullscreen-scratchpad-child"
+reason = "Bloodward does not leave focus on a hidden descendant of a fullscreen group sent to the scratchpad. This changes focus and visibility when hidden, the geometry when shown again, and the final workspace switch that Sway cannot complete."
+source = "https://github.com/swayward-wm/bloodward/blob/b57471df40a64c8e96660c90744dada2d0e4f804/docs/PLAN.md#52-oracle-rungs; src/tree/scratchpad.blood:54-77,126-163 at the Bloodward pin; sway-ipc/scenarios.toml:1834-1836"

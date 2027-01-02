@@ -16,17 +16,20 @@ association. Any `# swaycal re-map` line in its `.tap` files is a bug.
 
 ## Run it
 
-bloodward has no committed pin. `--candidate` sets one for a single run, with the
-rules of [`sway-ipc/adapters/bloodward.md`](../../../sway-ipc/adapters/bloodward.md#candidate-pins):
-bloodward only, a full commit, and an `--out` outside the committed results. The
-runner hashes the binary before and after the run.
+Build the committed revision in `pins.toml`, or use `--candidate SHA` for a
+single run against a different revision. The [candidate pin rules](../../../sway-ipc/adapters/bloodward.md#candidate-pins)
+require a full commit and an `--out` outside the committed results. The runner
+hashes the binary before and after the run.
 
 ```sh
-podman run --rm --memory 4g --memory-swap 4g --security-opt label=disable \
+env -u WAYLAND_DISPLAY -u SWAYSOCK -u DISPLAY WLR_BACKENDS=headless \
+  podman run --rm --network none --env WLR_BACKENDS=headless \
+  --memory 4g --memory-swap 4g --security-opt label=disable \
   -v "$PWD:/oracle" -v "$BLOODWARD:/bw:ro" -v /nix/store:/nix/store:ro -v "$OUT:/out" \
-  sway-ipc-oracle sh -c 'git config --system --add safe.directory /bw
+  sway-ipc-oracle sh -c 'unset WAYLAND_DISPLAY SWAYSOCK DISPLAY
+    git config --system --add safe.directory /bw
     ./contrib/i3-suite-run --compositor bloodward --binary /bw/build/bloodward \
-      --candidate "$(git -C /bw rev-parse HEAD)" --parallel 1 --shard 1/1 \
+      --parallel 1 --shard 1/1 \
       --out /out/i3.toml --work-dir /out/work'
 ```
 

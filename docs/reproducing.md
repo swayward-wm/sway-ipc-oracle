@@ -25,11 +25,25 @@ from the reference capture).
 
 ## Units and when one is done
 
-Reproduction has ten independent units:
+The container supplies the builds for ten independent units:
 
 - the i3-suite and sway-ipc snapshots of i3, sway and swayward;
 - the sway-ipc snapshots of SwayFX, scroll, miracle-wm and swirl, which have
   no i3-suite adapter ([other compositors](#other-compositors)).
+
+For Bloodward, build the exact `pins.toml` revision in a clean Bloodward
+checkout:
+
+```sh
+mkdir -p build
+nix develop --offline -c blood build bloodward.main --offline --release --opt 3 --lto thin -o build/bloodward
+```
+
+Mount the checkout and Nix store read-only as in the
+[i3 adapter instructions](../i3/adapters/bloodward/README.md). Replay the sway
+IPC corpora in the same headless container using `contrib/sway-ipc-run`, with
+`--compositor bloodward`, `--binary /bw/build/bloodward`, the default 500-seed
+random corpus and the default CI fuzz budgets.
 
 A unit is done when:
 
@@ -110,7 +124,8 @@ podman run --rm --memory 4g --memory-swap 4g --device /dev/dri/renderD128 \
 after i3, sway and swayward in the same container.
 
 It needs the same `--device`. Without it, the SwayFX unit fails to start and
-`reproduce all` exits non-zero.
+`reproduce all` exits non-zero. The image does not build Bloodward; set
+`BLOODWARD_BINARY` inside the container to also run the mounted build.
 
 ## Release-candidate regeneration
 
@@ -121,6 +136,11 @@ Run it on the host, from a clean oracle checkout:
 ./contrib/regenerate-rc <swayward-sha> --dry-run
 ./contrib/regenerate-rc <swayward-sha>
 ```
+
+For the Bloodward `i3-derived` replay, set `BLOODWARD_CHECKOUT` to a clean
+checkout of the Bloodward revision in `pins.toml`, with its Nix release build
+at `build/bloodward`. The RC runner mounts it and the Nix store read-only
+without host display sockets, network, or DRM devices.
 
 The dry run changes nothing. It prints every unit with its container commands.
 It checks that:

@@ -84,7 +84,8 @@ CAP = ["--memory", "4g", "--memory-swap", "4g"]
 FIRST = ("i3", "sway", "swayward")
 BINARY = {"i3": "$I3_BINARY", "sway": "$SWAY_BINARY", "swayward": "$SWAYWARD_BINARY",
           "swayfx": "$SWAYFX_BINARY", "scroll": "$SCROLL_BINARY",
-          "miracle-wm": "$MIRACLE_WM_BINARY", "swirl": "$SWIRL_BINARY"}
+          "miracle-wm": "$MIRACLE_WM_BINARY", "swirl": "$SWIRL_BINARY",
+          "bloodward": "$BLOODWARD_BINARY"}
 # SwayFX has no software-rendering path that survives the oracle's output
 # size (sway-ipc/adapters/swayfx.md), so its containers get the render node.
 RENDER_NODE = "/dev/dri/renderD128"
@@ -165,7 +166,7 @@ def plan_units(snapshots: dict[str, str], pending: list[str]) -> tuple[list[dict
             if compositor in FIRST or (ROOT / path).exists() or path in pending:
                 unit = result_unit(path, snapshots)
                 wanted[unit[0]] = unit
-    order = ["i3-derived-capture", "i3-suite/i3", "i3-suite/sway", "i3-suite/swayward"]
+    order = ["i3-derived-capture", "i3-suite/i3", "i3-suite/sway", "i3-suite/swayward", "i3-suite/bloodward"]
     compositors = [*FIRST, *(c for c in snapshots if c not in FIRST)]
     order += [f"sway-ipc/{c}/{k}" for c in compositors for k in CORPUS_KEYS]
     units = [{"name": name, "compositor": wanted[name][1], "corpus": wanted[name][2],
@@ -203,7 +204,7 @@ def unit_steps(unit: dict, work: str, shards: int, files: tuple[str, ...] = ()) 
             [sway_ipc_command("sway", corpus, f"{work}/run2.toml")],
         ]
     if corpus == "i3-suite":
-        count = 1 if compositor in ("i3", "sway") else shards
+        count = shards if compositor == "swayward" else 1
         steps = []
         for run in (1, 2):
             steps.append([f"./contrib/validate reproduce {compositor} --snapshot i3-suite "
@@ -538,6 +539,8 @@ class Run:
         self.trial = tuple(args.trial or ())
         self.work = Path("target/rc") / (self.short + ("-trial" if self.trial else ""))
         self.failed = False
+        checkout = os.environ.get("BLOODWARD_CHECKOUT")
+        self.bloodward = Path(checkout).resolve() if checkout else None
         common = Path(git("rev-parse", "--git-common-dir"))
         self.common = (common if common.is_absolute() else ROOT / common).resolve()
 
@@ -551,7 +554,15 @@ class Run:
         if not self.common.is_relative_to(ROOT):
             mounts += ["-v", f"{self.common}:{self.common}:ro"]
         device = ["--device", RENDER_NODE] if compositor in NEEDS_RENDER_NODE else []
-        return ["podman", "run", "--rm", *CAP, *device, "--security-opt", "label=disable", *mounts,
+        headless = []
+        if compositor == "bloodward":
+            if self.bloodward is None:
+                raise RuntimeError("set BLOODWARD_CHECKOUT to a built checkout at the oracle pin")
+            mounts += ["-v", f"{self.bloodward}:/bloodward:ro", "-v", "/nix/store:/nix/store:ro"]
+            headless = ["--network", "none", "-e", "WLR_BACKENDS=headless",
+                        "-e", "BLOODWARD_BINARY=/bloodward/build/bloodward"]
+            command = "unset WAYLAND_DISPLAY SWAYSOCK DISPLAY; " + command
+        return ["podman", "run", "--rm", *CAP, *device, *headless, "--security-opt", "label=disable", *mounts,
                 "-e", "GIT_CONFIG_COUNT=1", "-e", "GIT_CONFIG_KEY_0=safe.directory",
                 "-e", "GIT_CONFIG_VALUE_0=*", "-w", "/oracle", self.image, "bash", "-c", command]
 
@@ -636,6 +647,17 @@ def check_prerequisites(run: Run) -> tuple[dict[str, str], list[dict]]:
     missing = sorted({unit["compositor"] for unit in units} - BINARY.keys())
     if missing:
         run.say("FAIL", f"no container binary for planned compositors: {', '.join(missing)}")
+    if not run.trial and any(unit["compositor"] == "bloodward" for unit in units):
+        checkout = run.bloodward
+        binary = checkout / "build/bloodward" if checkout else None
+        try:
+            ready = (binary and binary.is_file() and os.access(binary, os.X_OK)
+                     and git("rev-parse", "HEAD", cwd=checkout) == pins["bloodward"]
+                     and not git("status", "--porcelain", cwd=checkout))
+        except subprocess.CalledProcessError:
+            ready = False
+        run.say("ok" if ready else "FAIL", "bloodward replays need BLOODWARD_CHECKOUT: "
+                f"a clean checkout of {pins['bloodward'][:8]} with build/bloodward")
     render = sorted({unit["compositor"] for unit in units} & NEEDS_RENDER_NODE)
     if render:
         node = Path(RENDER_NODE)

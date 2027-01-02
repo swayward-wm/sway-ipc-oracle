@@ -4,7 +4,7 @@ Compatibility tests for compositors that speak the i3/sway IPC protocol.
 It runs i3's unchanged tests and compares IPC replies with recordings from
 pinned sway 1.12. Reviewed differences have reasons and source citations.
 
-Seven compositors are measured. The runs found
+Eight compositors are measured. The runs found
 [four distinct crashes in sway 1.12](docs/sway-crashes.md), the reference
 compositor. These are measurements at pinned commits, not a ranking.
 
